@@ -166,7 +166,7 @@ func (a *App) PaymentsPage() fyne.CanvasObject {
 		),
 		searchEntry,
 		widget.NewForm(
-			widget.NewFormItem("Payment date", paymentDateEntry),
+			widget.NewFormItem("Payment date", datePickerField(a.Window, paymentDateEntry)),
 			widget.NewFormItem("Amount (Toman)", paymentAmountEntry),
 			widget.NewFormItem("Description", paymentDescriptionEntry),
 			widget.NewFormItem("Receipt path", receiptPathEntry),

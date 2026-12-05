@@ -18,10 +18,19 @@ func datePickerField(parent fyne.Window, entry *widget.Entry) *fyne.Container {
 	selectedValue := entry.Text
 
 	// Keep the field visually enabled, but prevent manual editing.
+	// Clearing the field programmatically is allowed so forms can reset
+	// after saving; any other manual text change is reverted.
 	entry.OnChanged = func(value string) {
-		if value != selectedValue {
-			entry.SetText(selectedValue)
+		if value == selectedValue {
+			return
 		}
+
+		if value == "" {
+			selectedValue = ""
+			return
+		}
+
+		entry.SetText(selectedValue)
 	}
 
 	setDate := func(value string) {
