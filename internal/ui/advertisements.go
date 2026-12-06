@@ -8,6 +8,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
 	"telegram-ads-manager/internal/database"
@@ -401,7 +402,10 @@ func (a *App) AdvertisementsPage() fyne.CanvasObject {
 		widget.NewFormItem("Date", datePickerField(a.Window, dateEntry)),
 		widget.NewFormItem("Advertisement hour", hourEntry),
 		widget.NewFormItem("Customer name", customerEntry),
-		widget.NewFormItem("Removal date", datePickerField(a.Window, removalDateEntry)),
+		widget.NewFormItem(
+			"Removal date",
+			datePickerField(a.Window, removalDateEntry),
+		),
 		widget.NewFormItem("Price (Toman)", priceEntry),
 		widget.NewFormItem("", finishedCheck),
 	)
@@ -410,47 +414,53 @@ func (a *App) AdvertisementsPage() fyne.CanvasObject {
 		addButton.OnTapped()
 	}
 
-	// Complete advertisement page.
-	return container.NewBorder(
+	formCard := sectionCard(
+		"Add Advertisement",
+		"Create a new advertisement record.",
 		container.NewVBox(
-			widget.NewLabelWithStyle(
-				"Add Advertisement",
-				fyne.TextAlignLeading,
-				fyne.TextStyle{Bold: true},
-			),
 			form,
-			addButton,
-			widget.NewSeparator(),
-			widget.NewLabelWithStyle(
-				"Advertisement List",
-				fyne.TextAlignLeading,
-				fyne.TextStyle{Bold: true},
-			),
-			container.NewGridWithColumns(
-				3,
-				container.NewVBox(
-					widget.NewLabel("Search"),
-					searchEntry,
-				),
-				container.NewVBox(
-					widget.NewLabel("Completion"),
-					completionFilter,
-				),
-				container.NewVBox(
-					widget.NewLabel("Payment"),
-					paymentFilter,
-				),
-			),
-			container.NewHBox(
-				editButton,
-				deleteButton,
+			primaryButton(
+				"Add Advertisement",
+				theme.ContentAddIcon(),
+				func() { addButton.OnTapped() },
 			),
 		),
-		nil,
-		nil,
-		nil,
-		container.NewScroll(advertisementList),
 	)
+
+	// Complete advertisement page.
+	return container.NewScroll(container.NewVBox(
+		pageHeading(
+			"Advertisements",
+			"Manage advertisement records, dates, and payment status.",
+		),
+		formCard,
+		sectionCard(
+			"Advertisement List",
+			"Search, filter, and edit existing records.",
+			container.NewVBox(
+				container.NewGridWithColumns(
+					3,
+					container.NewVBox(
+						mutedLabel("Search by customer"),
+						searchEntry,
+					),
+					container.NewVBox(
+						mutedLabel("Completion"),
+						completionFilter,
+					),
+					container.NewVBox(
+						mutedLabel("Payment status"),
+						paymentFilter,
+					),
+				),
+				toolbar(
+					editButton,
+					deleteButton,
+				),
+				scrollList(advertisementList),
+			),
+		),
+	))
 }
 
 // boolText converts a boolean value to Yes or No.

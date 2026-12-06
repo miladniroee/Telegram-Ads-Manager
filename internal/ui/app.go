@@ -34,8 +34,11 @@ type App struct {
 	AdvertisementOptions map[string]int64
 
 	// Shared page elements.
-	PageTitle   *widget.Label
 	PageContent *fyne.Container
+
+	// Navigation state.
+	Sidebar    *fyne.Container
+	ActivePage string
 
 	// Updated by the allocation screen.
 	UpdateAllocationStatus func()
@@ -72,15 +75,10 @@ func NewApp(db *sql.DB) (*App, error) {
 		Advertisements:       advertisements,
 		Payments:             payments,
 		SelectedIndex:        -1,
+		ActivePage:           "Dashboard",
 		PaymentOptions:       make(map[string]int64),
 		AdvertisementOptions: make(map[string]int64),
 	}
-
-	newApp.PageTitle = widget.NewLabelWithStyle(
-		"Dashboard",
-		fyne.TextAlignLeading,
-		fyne.TextStyle{Bold: true},
-	)
 
 	newApp.PageContent = container.NewStack(
 		newApp.DashboardPage(),

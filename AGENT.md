@@ -76,7 +76,9 @@ telegram-ads-manager/
         ├── payments.go
         ├── allocations.go
         ├── settings.go
-        └── date_picker.go
+        ├── date_picker.go
+        ├── theme.go
+        └── components.go
 ```
 
 This is the last known structure. Check the actual repository before
@@ -552,5 +554,9 @@ At the last confirmed point:
     month navigation, selected-date display, and normal text appearance.
 -   The date picker is connected to advertisement creation/editing and
     the payment add form. Payment edit/delete UI does not exist yet.
--   The developer most recently confirmed the advertisement date picker
-    works correctly and asked to proceed to the next step.
+-   The interface was visually refreshed: a custom dark theme
+    (`internal/ui/theme.go`), reusable cards/stat tiles/sidebar items
+    (`internal/ui/components.go`), a sidebar with active-page accent
+    bar, dashboard stat cards with a collection-progress bar, and
+    card-wrapped forms on every page. Functionality was preserved.
+-   The developer most recently asked for a more beautiful UI.

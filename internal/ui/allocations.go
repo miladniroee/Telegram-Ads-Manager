@@ -7,6 +7,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
 	"telegram-ads-manager/internal/database"
@@ -285,29 +286,38 @@ func (a *App) AllocationsPage() fyne.CanvasObject {
 	// Load the available payments and advertisements.
 	a.RefreshAllocationOptions()
 
-	return container.NewVBox(
-		widget.NewLabelWithStyle(
+	return container.NewScroll(container.NewVBox(
+		pageHeading(
+			"Payment Allocations",
+			"Apply customer receipts to advertisements and track balances.",
+		),
+		sectionCard(
 			"Allocate a Payment to an Advertisement",
-			fyne.TextAlignLeading,
-			fyne.TextStyle{Bold: true},
+			"Select a receipt, choose an advertisement, then enter the amount.",
+			container.NewVBox(
+				fieldRow("Payment", a.PaymentSelect),
+				fieldRow("Advertisement", a.AdvertisementSelect),
+				fieldRow("Amount (Toman)", allocationAmountEntry),
+				a.AllocationStatus,
+				primaryButton(
+					"Allocate Payment",
+					theme.ContentAddIcon(),
+					func() { addAllocationButton.OnTapped() },
+				),
+			),
 		),
-		a.PaymentSelect,
-		a.AdvertisementSelect,
-		allocationAmountEntry,
-		a.AllocationStatus,
-		addAllocationButton,
-		widget.NewSeparator(),
-		widget.NewLabelWithStyle(
+		sectionCard(
 			"Allocation History",
-			fyne.TextAlignLeading,
-			fyne.TextStyle{Bold: true},
+			"Edit or remove existing allocations.",
+			container.NewVBox(
+				toolbar(
+					editAllocationButton,
+					deleteAllocationButton,
+				),
+				scrollList(a.AllocationHistory),
+			),
 		),
-		container.NewHBox(
-			editAllocationButton,
-			deleteAllocationButton,
-		),
-		container.NewScroll(a.AllocationHistory),
-	)
+	))
 }
 
 // RefreshAllocationOptions refreshes the available payments and advertisements.

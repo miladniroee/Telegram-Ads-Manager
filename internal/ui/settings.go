@@ -4,6 +4,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
 	"telegram-ads-manager/internal/database"
@@ -164,60 +165,59 @@ func (a *App) SettingsPage() fyne.CanvasObject {
 	)
 
 	return container.NewScroll(container.NewVBox(
-		widget.NewLabelWithStyle(
+		pageHeading(
 			"Settings",
-			fyne.TextAlignLeading,
-			fyne.TextStyle{Bold: true},
+			"Back up your data, restore it, or export records to CSV.",
 		),
-		widget.NewSeparator(),
-
-		widget.NewLabelWithStyle(
+		sectionCard(
 			"Database Backup",
-			fyne.TextAlignLeading,
-			fyne.TextStyle{Bold: true},
-		),
-		widget.NewLabel(
 			"Create a backup of your advertisements, payments, and payment allocations.",
+			container.NewVBox(
+				backupPathEntry,
+				primaryButton(
+					"Create Database Backup",
+					theme.DocumentSaveIcon(),
+					func() { createBackupButton.OnTapped() },
+				),
+				backupStatusLabel,
+			),
 		),
-		backupPathEntry,
-		createBackupButton,
-		backupStatusLabel,
-
-		widget.NewSeparator(),
-
-		widget.NewLabelWithStyle(
+		sectionCard(
 			"Restore Database Backup",
-			fyne.TextAlignLeading,
-			fyne.TextStyle{Bold: true},
+			"Restore records from an existing backup. This replaces the current data.",
+			container.NewVBox(
+				restorePathEntry,
+				dangerButton(
+					"Restore Database Backup",
+					theme.HistoryIcon(),
+					func() { restoreBackupButton.OnTapped() },
+				),
+				restoreStatusLabel,
+			),
 		),
-		widget.NewLabel(
-			"Restore your database from an existing backup. This replaces the current records.",
-		),
-		restorePathEntry,
-		restoreBackupButton,
-		restoreStatusLabel,
-
-		widget.NewSeparator(),
-
-		widget.NewLabelWithStyle(
+		sectionCard(
 			"Export to CSV",
-			fyne.TextAlignLeading,
-			fyne.TextStyle{Bold: true},
+			"Export records that can be opened in LibreOffice Calc or Excel.",
+			container.NewVBox(
+				container.NewGridWithColumns(
+					3,
+					container.NewVBox(
+						mutedLabel("Advertisements"),
+						advertisementExportEntry,
+						exportAdvertisementsButton,
+					),
+					container.NewVBox(
+						mutedLabel("Payments"),
+						paymentExportEntry,
+						exportPaymentsButton,
+					),
+					container.NewVBox(
+						mutedLabel("Payment Allocations"),
+						allocationExportEntry,
+						exportAllocationsButton,
+					),
+				),
+			),
 		),
-		widget.NewLabel(
-			"Export your records to CSV files that can be opened in LibreOffice Calc or Excel.",
-		),
-
-		widget.NewLabel("Advertisements"),
-		advertisementExportEntry,
-		exportAdvertisementsButton,
-
-		widget.NewLabel("Payments"),
-		paymentExportEntry,
-		exportPaymentsButton,
-
-		widget.NewLabel("Payment Allocations"),
-		allocationExportEntry,
-		exportAllocationsButton,
 	))
 }

@@ -8,6 +8,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
 	"telegram-ads-manager/internal/database"
@@ -158,33 +159,37 @@ func (a *App) PaymentsPage() fyne.CanvasObject {
 		)
 	})
 
-	paymentForm := container.NewVBox(
-		widget.NewLabelWithStyle(
-			"Register New Payment",
-			fyne.TextAlignLeading,
-			fyne.TextStyle{Bold: true},
-		),
-		searchEntry,
-		widget.NewForm(
-			widget.NewFormItem("Payment date", datePickerField(a.Window, paymentDateEntry)),
-			widget.NewFormItem("Amount (Toman)", paymentAmountEntry),
-			widget.NewFormItem("Description", paymentDescriptionEntry),
-			widget.NewFormItem("Receipt path", receiptPathEntry),
-		),
-		addPaymentButton,
-		widget.NewSeparator(),
-		widget.NewLabelWithStyle(
-			"Payment History",
-			fyne.TextAlignLeading,
-			fyne.TextStyle{Bold: true},
+	paymentForm := sectionCard(
+		"Register New Payment",
+		"Record a customer receipt. It can later be allocated to advertisements.",
+		container.NewVBox(
+			widget.NewForm(
+				widget.NewFormItem("Payment date", datePickerField(a.Window, paymentDateEntry)),
+				widget.NewFormItem("Amount (Toman)", paymentAmountEntry),
+				widget.NewFormItem("Description", paymentDescriptionEntry),
+				widget.NewFormItem("Receipt path", receiptPathEntry),
+			),
+			primaryButton(
+				"Register Payment",
+				theme.ContentAddIcon(),
+				func() { addPaymentButton.OnTapped() },
+			),
 		),
 	)
 
-	return container.NewBorder(
+	return container.NewScroll(container.NewVBox(
+		pageHeading(
+			"Payments",
+			"Track customer receipts and their remaining balances.",
+		),
 		paymentForm,
-		nil,
-		nil,
-		nil,
-		container.NewScroll(paymentList),
-	)
+		sectionCard(
+			"Payment History",
+			"Search receipts by date or description.",
+			container.NewVBox(
+				searchEntry,
+				scrollList(paymentList),
+			),
+		),
+	))
 }
